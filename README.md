@@ -1,159 +1,171 @@
-# Turborepo starter
+# 📊 Dashboard Builder
 
-This Turborepo starter is maintained by the Turborepo core team.
+A full-stack, real-time dashboard builder that lets you create interactive data visualizations from your own datasets. Upload CSV files, pick from 7 chart types, arrange widgets with drag-and-drop, and collaborate with teammates in real time.
 
-## Using this example
+Built as a monorepo with **Next.js** on the frontend and **Express + Prisma** on the backend.
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
+## ✨ Features
+
+- **Drag-and-Drop Widgets** — Add bar charts, line charts, pie charts, area charts, scatter plots, KPI cards, and data tables to a responsive grid canvas.
+- **CSV Data Sources** — Upload your own `.csv` files and instantly visualize the data. Includes sample datasets (sales revenue, employee performance, product inventory, website analytics) to get started quickly.
+- **Real-Time Collaboration** — Multiple users can edit the same dashboard simultaneously via Socket.io. See live cursor positions and presence indicators.
+- **Workspaces** — Organize dashboards into workspaces with role-based access (Owner, Admin, Editor, Viewer).
+- **Public Sharing** — Generate a shareable link for any dashboard so anyone can view it without logging in.
+- **JWT Authentication** — Secure sign-up and login with hashed passwords and token-based auth.
+- **Dark-Themed UI** — A clean, modern interface with a dark color palette and smooth animations.
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | Next.js 16, React 19, Recharts, React Grid Layout, Zustand, Tailwind CSS |
+| **Backend** | Express 5, Prisma ORM, Socket.io, Zod validation |
+| **Database** | PostgreSQL 16 (via Docker) |
+| **Cache** | Redis 7 (via Docker) |
+| **Language** | TypeScript throughout |
+| **Monorepo** | Turborepo with npm workspaces |
+
+---
+
+## 📁 Project Structure
+
+```
+dashboard-builder/
+├── apps/
+│   ├── web/                  # Next.js frontend
+│   │   └── src/
+│   │       ├── app/          # Pages (login, register, workspaces, dashboard editor, share)
+│   │       ├── lib/          # API client
+│   │       └── store/        # Zustand auth store
+│   └── api/                  # Express backend
+│       ├── prisma/           # Database schema & migrations
+│       └── src/
+│           ├── routes/       # REST endpoints (auth, workspaces, dashboards, widgets, datasources)
+│           ├── socket/       # Socket.io real-time events
+│           └── middleware/   # Auth & error handling
+├── packages/
+│   ├── ui/                   # Shared component library
+│   ├── eslint-config/        # Shared ESLint config
+│   └── typescript-config/    # Shared TS configs
+├── demo-data/                # Sample CSV files for testing
+├── docker-compose.yml        # PostgreSQL + Redis containers
+└── turbo.json                # Turborepo pipeline config
 ```
 
-## What's inside?
+---
 
-This Turborepo includes the following packages/apps:
+## 🚀 Getting Started
 
-### Apps and Packages
+### Prerequisites
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- **Node.js** ≥ 18
+- **Docker** (for PostgreSQL and Redis)
+- **npm** ≥ 9
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+### 1. Clone the repo
 
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+git clone https://github.com/Komalbyte/Dashboard-Builder.git
+cd Dashboard-Builder
 ```
 
-Without global `turbo`, use your package manager:
+### 2. Install dependencies
 
-```sh
-cd my-turborepo
-npx turbo build
-npm dlx turbo build
-npm exec turbo build
+```bash
+npm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### 3. Start the databases
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+```bash
+docker compose up -d
 ```
 
-Without global `turbo`:
+This spins up:
+- **PostgreSQL** on port `5433`
+- **Redis** on port `6379`
 
-```sh
-npx turbo build --filter=docs
-npm exec turbo build --filter=docs
-npm exec turbo build --filter=docs
+### 4. Set up the API environment
+
+Create a `.env` file inside `apps/api/`:
+
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5433/dashboard_dev"
+REDIS_URL="redis://localhost:6379"
+JWT_SECRET="your-secret-key-here"
+FRONTEND_URL="http://localhost:3000"
+PORT=4000
 ```
 
-### Develop
+### 5. Run database migrations
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```bash
+cd apps/api
+npx prisma migrate dev
+cd ../..
 ```
 
-Without global `turbo`, use your package manager:
+### 6. Start the development servers
 
-```sh
-cd my-turborepo
-npx turbo dev
-npm exec turbo dev
-npm exec turbo dev
+```bash
+npm run dev
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+This starts both apps in parallel:
+- **Frontend** → [http://localhost:3000](http://localhost:3000)
+- **API** → [http://localhost:4000](http://localhost:4000)
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+---
 
-```sh
-turbo dev --filter=web
-```
+## 📊 Sample Datasets
 
-Without global `turbo`:
+The `demo-data/` folder includes 4 CSV files you can upload right away:
 
-```sh
-npx turbo dev --filter=web
-npm exec turbo dev --filter=web
-npm exec turbo dev --filter=web
-```
+| File | Description |
+|------|------------|
+| `sales_revenue.csv` | Monthly sales data across regions |
+| `employee_performance.csv` | Employee KPIs and ratings |
+| `product_inventory.csv` | Stock levels and pricing |
+| `website_analytics.csv` | Page views, sessions, and bounce rates |
 
-### Remote Caching
+---
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+## 🔌 API Endpoints
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+| Method | Endpoint | Description |
+|--------|---------|-------------|
+| `POST` | `/api/v1/auth/register` | Create a new account |
+| `POST` | `/api/v1/auth/login` | Log in and get a JWT token |
+| `GET` | `/api/v1/workspaces` | List user's workspaces |
+| `POST` | `/api/v1/workspaces` | Create a workspace |
+| `GET` | `/api/v1/dashboards/:id` | Get a dashboard with its widgets |
+| `POST` | `/api/v1/dashboards/:id/widgets` | Add a widget to a dashboard |
+| `PUT` | `/api/v1/widgets/:id` | Update a widget (position, config) |
+| `DELETE` | `/api/v1/widgets/:id` | Remove a widget |
+| `POST` | `/api/v1/datasources/upload` | Upload a CSV file |
+| `GET` | `/api/v1/datasources/:id/data` | Fetch parsed data from a source |
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+---
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## 🤝 Real-Time Events (Socket.io)
 
-```sh
-cd my-turborepo
-turbo login
-```
+| Event | Direction | Description |
+|-------|-----------|-------------|
+| `dashboard:join` | Client → Server | Join a dashboard room |
+| `dashboard:leave` | Client → Server | Leave a dashboard room |
+| `presence:update` | Client → Server | Send cursor position |
+| `presence:broadcast` | Server → Client | Broadcast active users |
+| `widget:create` | Bidirectional | New widget added |
+| `widget:update` | Bidirectional | Widget config/position changed |
+| `widget:delete` | Bidirectional | Widget removed |
+| `layout:update` | Bidirectional | Grid layout changed |
 
-Without global `turbo`, use your package manager:
+---
 
-```sh
-cd my-turborepo
-npx turbo login
-npm exec turbo login
-npm exec turbo login
-```
+## 📝 License
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-npm exec turbo link
-npm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+This project was built for educational purposes.

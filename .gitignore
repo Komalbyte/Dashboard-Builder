@@ -39,6 +39,11 @@ uploads/
 # Generated
 **/generated/
 
+# Agent configs
+AGENTS.md
+CLAUDE.md
+.agent/
+
 # Misc
 .DS_Store
 *.pem
