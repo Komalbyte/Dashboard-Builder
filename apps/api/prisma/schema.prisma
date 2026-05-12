@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Models ──────────────────────────────────────────────
+
+model User {
+  id         String            @id @default(cuid())
+  email      String            @unique
+  name       String?
+  avatarUrl  String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  workspaces WorkspaceMember[]
+
+  @@index([email])
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  members     WorkspaceMember[]
+  dashboards  Dashboard[]
+  dataSources DataSource[]
+  createdAt   DateTime          @default(now())
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        Role      @default(VIEWER)
+  user        User      @relation(fields: [userId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@unique([userId, workspaceId])
+}
+
+model Dashboard {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String
+  isPublic    Boolean  @default(false)
+  shareToken  String?  @unique
+  layout      Json     // React-Grid-Layout config
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  widgets     Widget[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workspaceId])
+  @@index([shareToken])
+}
+
+model Widget {
+  id           String      @id @default(cuid())
+  dashboardId  String
+  type         WidgetType
+  title        String
+  config       Json        // chart config, colors, axes, filters
+  position     Json        // { x, y, w, h } for grid layout
+  dataSourceId String?
+  dashboard    Dashboard   @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  dataSource   DataSource? @relation(fields: [dataSourceId], references: [id])
+
+  @@index([dashboardId])
+}
+
+model DataSource {
+  id          String         @id @default(cuid())
+  name        String
+  type        DataSourceType
+  config      Json           // file path OR api url OR db connection (encrypted)
+  schema      Json?          // parsed column names + types
+  workspaceId String
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id])
+  widgets     Widget[]
+  createdAt   DateTime       @default(now())
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum Role {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum WidgetType {
+  BAR
+  LINE
+  PIE
+  AREA
+  SCATTER
+  KPI_CARD
+  TABLE
+}
+
+enum DataSourceType {
+  CSV
+  REST_API
+  POSTGRESQL
+}
